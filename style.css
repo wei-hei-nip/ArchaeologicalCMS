@@ -1,0 +1,195 @@
+/* navigation bar */
+body{
+    margin: 0px;
+    font-family: Georgia, serif;
+}
+
+header {
+    color:white;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    background-color: brown;
+    font-size: 20px;
+    padding: 0px;
+    align-items: center;
+}
+
+header li{
+    display: inline-block;
+    margin: 0px 12px;
+}
+
+#site-name a{
+    padding: 6px 12px;
+    text-decoration: none;
+    color:white;
+}
+
+#nav-bar {
+    padding: 6px 12px;
+}
+
+#nav-bar li:hover{
+    background-color: rgba(25, 1, 1, 0.436);
+}
+
+#nav-bar ul{
+    list-style: none;
+    margin: 0px;
+    padding-left: 0;
+}
+
+#nav-bar a{
+    text-decoration: none;
+    color:white;
+}
+
+/* page content */
+.page-body {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* side bar */
+.side-bar {
+    width: 200px;
+    min-width: 200px;
+    background-color: #f5efe6;
+    border-right: 1px solid #d9c9b0;
+    padding: 24px 16px;
+}
+
+.side-bar .filter-group {
+    margin-bottom: 30px;
+}
+
+.side-bar h3{
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: brown;
+    margin: 0 0 16px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #d9c9b0;
+}
+
+.side-bar ul{
+    list-style: none;
+    padding: 0px;
+    margin: 0px;
+}
+.side-bar li{
+    margin-bottom: 8px;
+}
+
+.filter-group label{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    color: #4a3728;
+    cursor: pointer;
+}
+
+.filter-group input[type="checkbox"] {
+    accent-color: brown;
+    width: 14px;
+    height: 14px;
+}
+
+/* main content */
+.main-content{
+    flex:1;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+
+
+/* artefact card */
+/*
+.container{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 50px;
+    
+}
+*/
+.container{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding:24px;
+}
+
+
+.artefact-card {
+    min-height: 350px;
+    padding: 20px;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+    background-color: #f1f1f1;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+
+.artefact-card:hover {
+    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+}
+
+.record-id, .period, .material, .site {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.artefact-card button {
+    width: 100%;
+}
+.artefact-card a {
+    margin-top: auto;
+}
+
+
+.label {
+    font-size: 11px;
+    color: #888;
+    display: block;
+    text-transform: uppercase;
+}
+
+/* side bar description */
+.side-bar-desc {
+    width: 400px;
+    min-width: 400px;
+    background-color: #f5efe6;
+    border-right: 1px solid #d9c9b0;
+    padding: 24px 16px;
+}
+
+.side-bar-desc .obj-desc-list{
+    padding: 20px 0px;
+    border-bottom: 1px solid #d9c9b0;
+}
+
+.side-bar-desc .obj-desc-field{
+    font-size: 16px;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    color: black;
+    margin-bottom: .3rem;
+}
+
+.side-bar-desc .obj-desc-entry{
+    font-size: .8888888889rem;
+    color: black;
+    line-height: 1.33;
+    margin-bottom: .3rem;
+}

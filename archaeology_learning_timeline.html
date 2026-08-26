@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Timeline — Archaeological CMS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #e8dcc8;
+    --sand-light: #f4ede0;
+    --earth: #8b6f47;
+    --earth-dark: #5c4830;
+    --terracotta: #c4622d;
+    --terracotta-light: #e8845a;
+    --slate: #3d4a5c;
+    --slate-light: #5a6a7e;
+    --ink: #1e1a16;
+    --fog: #f9f5ef;
+    --green-dig: #4a7c59;
+    --amber-find: #c49a1a;
+    --purple-lab: #6b4c8a;
+    --phase1: #c4622d;
+    --phase2: #4a7c59;
+    --phase3: #6b4c8a;
+    --phase4: #c49a1a;
+    --phase5: #3d4a5c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--fog);
+    color: var(--ink);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 2px solid var(--earth);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--earth);
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 400;
+    color: var(--earth-dark);
+    line-height: 1.15;
+  }
+
+  .header h1 em {
+    color: var(--terracotta);
+    font-style: italic;
+  }
+
+  .header-meta {
+    margin-top: 0.75rem;
+    font-size: 13px;
+    color: var(--slate-light);
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .header-meta span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Assumptions box */
+  .assumptions {
+    background: var(--sand-light);
+    border-left: 3px solid var(--earth);
+    border-radius: 0 6px 6px 0;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2.5rem;
+    font-size: 13px;
+    color: var(--slate);
+  }
+
+  .assumptions strong {
+    font-weight: 500;
+    color: var(--earth-dark);
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .assumptions ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .assumptions li::before {
+    content: "→ ";
+    color: var(--terracotta);
+  }
+
+  /* Overview bar */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 2.5rem;
+  }
+
+  .overview-card {
+    background: white;
+    border: 0.5px solid #ddd6c8;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    border-top: 3px solid var(--accent-color);
+  }
+
+  .overview-card .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--slate-light);
+    margin-bottom: 0.3rem;
+  }
+
+  .overview-card .value {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent-color);
+    line-height: 1;
+  }
+
+  .overview-card .sub {
+    font-size: 11px;
+    color: var(--slate-light);
+    margin-top: 2px;
+  }
+
+  /* Phase */
+  .phase {
+    margin-bottom: 2rem;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 0.5px solid #ddd6c8;
+    background: white;
+  }
+
+  .phase-header {
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    border-bottom: 0.5px solid #ece7df;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .phase-header:hover {
+    background: var(--sand-light);
+  }
+
+  .phase-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--phase-color);
+    opacity: 0.25;
+    min-width: 2.5rem;
+    text-align: center;
+  }
+
+  .phase-meta {
+    flex: 1;
+  }
+
+  .phase-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--phase-color);
+    margin-bottom: 0.25rem;
+  }
+
+  .phase-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--earth-dark);
+    line-height: 1.2;
+  }
+
+  .phase-duration {
+    font-size: 12px;
+    color: var(--slate-light);
+    margin-top: 3px;
+  }
+
+  .phase-badge {
+    background: var(--phase-color);
+    color: white;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    align-self: center;
+  }
+
+  .phase-body {
+    padding: 1.25rem;
+  }
+
+  /* Week rows */
+  .week {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 0 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 0.5px solid #ece7df;
+  }
+
+  .week:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--phase-color);
+    font-weight: 500;
+    padding-top: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  .week-content {}
+
+  .week-title {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--earth-dark);
+    margin-bottom: 0.35rem;
+  }
+
+  .week-desc {
+    font-size: 13px;
+    color: var(--slate);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .tasks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 0.35rem;
+  }
+
+  .task {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 0.5px solid;
+  }
+
+  .task.learn {
+    background: #f0f4ff;
+    border-color: #bcc8e8;
+    color: #3a5099;
+  }
+
+  .task.build {
+    background: #f0faf2;
+    border-color: #9ed4a8;
+    color: #2d6b3a;
+  }
+
+  .task.dh {
+    background: #fdf3e8;
+    border-color: #e8c080;
+    color: #7a540a;
+  }
+
+  .task.geo {
+    background: #f5f0ff;
+    border-color: #c4acec;
+    color: #4a2d8a;
+  }
+
+  .week-hours {
+    font-size: 11px;
+    color: var(--slate-light);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Deliverable callout */
+  .deliverable {
+    background: var(--sand-light);
+    border: 1px dashed var(--earth);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    font-size: 13px;
+    color: var(--earth-dark);
+  }
+
+  .deliverable strong {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--terracotta);
+  }
+
+  /* Weekly schedule */
+  .schedule-section {
+    margin-top: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--earth-dark);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--sand);
+  }
+
+  .weekly-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .day-card {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 0.5px solid #ddd6c8;
+  }
+
+  .day-header {
+    padding: 0.4rem 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    background: var(--sand);
+    color: var(--earth-dark);
+  }
+
+  .day-body {
+    padding: 0.6rem 0.5rem;
+    background: white;
+    min-height: 100px;
+  }
+
+  .day-item {
+    font-size: 11px;
+    line-height: 1.4;
+    margin-bottom: 0.4rem;
+    color: var(--slate);
+  }
+
+  .day-item .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+
+  .day-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-light);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* Principles */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 2.5rem;
+  }
+
+  .principle {
+    background: white;
+    border: 0.5px solid #ddd6c8;
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+  }
+
+  .principle-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .principle-title {
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--earth-dark);
+    margin-bottom: 0.3rem;
+  }
+
+  .principle-text {
+    font-size: 12px;
+    color: var(--slate);
+    line-height: 1.5;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sand);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-light);
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .weekly-grid { grid-template-columns: repeat(4, 1fr); }
+    .week { grid-template-columns: 1fr; }
+    .week-label { margin-bottom: 0.3rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">Learning Roadmap · Digital Humanities RSE</div>
+    <h1>Archaeological Collection<br><em>Management System</em></h1>
+    <div class="header-meta">
+      <span>⏱ 6 months total</span>
+      <span>📅 ~10 hrs/week</span>
+      <span>🎯 Portfolio-ready project</span>
+      <span>🛠 Python · React · GIS · SQL</span>
+    </div>
+  </div>
+
+  <!-- Assumptions -->
+  <div class="assumptions">
+    <strong>Schedule assumptions</strong>
+    <ul>
+      <li>Weekday evenings: ~1.5 hrs (Mon–Fri)</li>
+      <li>Weekend: ~3–4 hrs (Sat + Sun combined)</li>
+      <li>Total: ~10–11 hrs/week</li>
+      <li>You already have Python, SQL, JS, GIS</li>
+    </ul>
+  </div>
+
+  <!-- Overview cards -->
+  <div class="overview">
+    <div class="overview-card" style="--accent-color: var(--phase1)">
+      <div class="label">Phase 1</div>
+      <div class="value">Wk 1–4</div>
+      <div class="sub">Web foundations</div>
+    </div>
+    <div class="overview-card" style="--accent-color: var(--phase2)">
+      <div class="label">Phase 2</div>
+      <div class="value">Wk 5–10</div>
+      <div class="sub">Data + backend</div>
+    </div>
+    <div class="overview-card" style="--accent-color: var(--phase3)">
+      <div class="label">Phase 3</div>
+      <div class="value">Wk 11–16</div>
+      <div class="sub">React frontend</div>
+    </div>
+    <div class="overview-card" style="--accent-color: var(--phase4)">
+      <div class="label">Phase 4</div>
+      <div class="value">Wk 17–20</div>
+      <div class="sub">GIS integration</div>
+    </div>
+    <div class="overview-card" style="--accent-color: var(--phase5)">
+      <div class="label">Phase 5</div>
+      <div class="value">Wk 21–24</div>
+      <div class="sub">Polish + deploy</div>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 1 ===================== -->
+  <div class="phase" style="--phase-color: var(--phase1)">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div class="phase-meta">
+        <div class="phase-tag">Weeks 1–4 · ~40 hrs</div>
+        <div class="phase-title">Web foundations + project scaffolding</div>
+        <div class="phase-duration">Angela Yu bootcamp: HTML → CSS → JS sections</div>
+      </div>
+      <div class="phase-badge">Foundation</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="week">
+        <div class="week-label">Week 1</div>
+        <div class="week-content">
+          <div class="week-title">HTML + CSS — archaeological vocabulary</div>
+          <div class="week-desc">Follow the bootcamp HTML/CSS sections but immediately apply them to your project. Build a static page mockup of your collection interface — artefact cards, a sidebar, basic layout. Do not skip to React yet.</div>
+          <div class="tasks">
+            <span class="task learn">Bootcamp: HTML/CSS modules</span>
+            <span class="task build">Static artefact card layout</span>
+            <span class="task dh">Research: how do real CMS tools look (Omeka, CollectiveAccess)</span>
+          </div>
+          <div class="week-hours">~10 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 2</div>
+        <div class="week-content">
+          <div class="week-title">JavaScript — DOM interaction + forms</div>
+          <div class="week-desc">Bootcamp JS section. Focus on form handling and DOM manipulation — these directly apply to your artefact entry forms. Build a basic filter/search on a hardcoded list of objects.</div>
+          <div class="tasks">
+            <span class="task learn">Bootcamp: JS fundamentals</span>
+            <span class="task build">Client-side artefact search filter</span>
+          </div>
+          <div class="week-hours">~10 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 3</div>
+        <div class="week-content">
+          <div class="week-title">Project setup + Git workflow</div>
+          <div class="week-desc">Set up your GitHub repo properly — README, folder structure, a simple issues board for what you plan to build. Learn Git branching. This habit matters enormously in RSE hiring.</div>
+          <div class="tasks">
+            <span class="task build">GitHub repo with structured README</span>
+            <span class="task learn">Git branches, pull requests</span>
+            <span class="task dh">Write a 1-page project brief: what is this system for?</span>
+          </div>
+          <div class="week-hours">~10 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 4</div>
+        <div class="week-content">
+          <div class="week-title">Data modelling — the artefact schema</div>
+          <div class="week-desc">Design your database schema before writing any backend code. What fields does an artefact have? Site, period, material, findspot coordinates, condition, images, provenance notes. Use your SQL skills here.</div>
+          <div class="tasks">
+            <span class="task build">ERD diagram for artefact + site + context tables</span>
+            <span class="task learn">SQLite with Python (sqlite3 module)</span>
+            <span class="task dh">Research: Dublin Core + CIDOC-CRM metadata standards</span>
+          </div>
+          <div class="week-hours">~10 hrs</div>
+        </div>
+      </div>
+
+      <div class="deliverable">
+        <strong>Phase 1 deliverable</strong>
+        Static HTML/CSS mockup of the interface + designed database schema on GitHub. First commit that tells the story.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 2 ===================== -->
+  <div class="phase" style="--phase-color: var(--phase2)">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div class="phase-meta">
+        <div class="phase-tag">Weeks 5–10 · ~60 hrs</div>
+        <div class="phase-title">Python backend + REST API</div>
+        <div class="phase-duration">Flask or FastAPI · SQLite → PostgreSQL · data pipeline</div>
+      </div>
+      <div class="phase-badge">Backend</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="week">
+        <div class="week-label">Week 5–6</div>
+        <div class="week-content">
+          <div class="week-title">Flask basics + CRUD API</div>
+          <div class="week-desc">Skip Django — Flask is lighter and far more common in DH research software. Build a simple REST API with endpoints to create, read, update and delete artefacts. Use your existing Python skills; this will move fast.</div>
+          <div class="tasks">
+            <span class="task learn">Flask: routes, blueprints, request/response</span>
+            <span class="task build">GET /artefacts, POST /artefacts, GET /artefacts/:id</span>
+            <span class="task build">SQLite integration with SQLAlchemy</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 7–8</div>
+        <div class="week-content">
+          <div class="week-title">Data ingestion pipeline</div>
+          <div class="week-desc">Write a Python script that imports artefact data from CSV/Excel (common in archaeology) and cleans + validates it before loading into the database. This is a flagship RSE skill — turning messy research data into structured records.</div>
+          <div class="tasks">
+            <span class="task learn">pandas for data cleaning</span>
+            <span class="task build">CSV importer with validation and error logging</span>
+            <span class="task dh">Find a real open archaeological dataset (e.g. Portable Antiquities Scheme)</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 9–10</div>
+        <div class="week-content">
+          <div class="week-title">Search + filtering API + image handling</div>
+          <div class="week-desc">Add full-text search across artefact fields and faceted filtering (by period, material, site). Add the ability to attach images to records. These features are what makes a CMS actually useful.</div>
+          <div class="tasks">
+            <span class="task build">Search endpoint with query params</span>
+            <span class="task build">Image upload and storage (local or S3)</span>
+            <span class="task learn">Basic API documentation with Swagger/OpenAPI</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="deliverable">
+        <strong>Phase 2 deliverable</strong>
+        A working Python API you can query with curl or Postman — loaded with real archaeological data. This alone is portfolio-worthy.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 3 ===================== -->
+  <div class="phase" style="--phase-color: var(--phase3)">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div class="phase-meta">
+        <div class="phase-tag">Weeks 11–16 · ~60 hrs</div>
+        <div class="phase-title">React frontend</div>
+        <div class="phase-duration">Angela Yu bootcamp: React section · connect to your own API</div>
+      </div>
+      <div class="phase-badge">Frontend</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="week">
+        <div class="week-label">Week 11–12</div>
+        <div class="week-content">
+          <div class="week-title">React fundamentals — components + state</div>
+          <div class="week-desc">Follow the bootcamp React sections but wire them directly to your Flask API instead of the tutorial's dummy data. Build the artefact list view and a detail panel. Seeing your own data appear on screen is the milestone.</div>
+          <div class="tasks">
+            <span class="task learn">Bootcamp: React components, props, useState</span>
+            <span class="task build">Artefact list + detail view from live API</span>
+            <span class="task build">Search/filter UI connected to backend</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 13–14</div>
+        <div class="week-content">
+          <div class="week-title">Forms + data entry</div>
+          <div class="week-desc">Build the artefact entry and edit form — the core of any CMS. Controlled inputs, validation, image upload preview. This is the part researchers will actually use day to day.</div>
+          <div class="tasks">
+            <span class="task learn">React: controlled forms, useEffect</span>
+            <span class="task build">Create/edit artefact form with validation</span>
+            <span class="task build">Image preview and upload flow</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 15–16</div>
+        <div class="week-content">
+          <div class="week-title">Data visualisation — charts + timelines</div>
+          <div class="week-desc">Add a dashboard view with charts: artefacts by period, by material type, by site. Use Recharts (already in React ecosystem). A timeline of finds across periods is especially compelling for a DH audience.</div>
+          <div class="tasks">
+            <span class="task learn">Recharts or Chart.js in React</span>
+            <span class="task build">Dashboard: bar charts + period timeline</span>
+            <span class="task dh">Style it to look like a research tool, not a business app</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="deliverable">
+        <strong>Phase 3 deliverable</strong>
+        A fully interactive React frontend connected to your API — browse, search, enter, and chart artefacts. Take screenshots for your portfolio.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 4 ===================== -->
+  <div class="phase" style="--phase-color: var(--phase4)">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div class="phase-meta">
+        <div class="phase-tag">Weeks 17–20 · ~40 hrs</div>
+        <div class="phase-title">GIS integration — your differentiator</div>
+        <div class="phase-duration">Leaflet.js · spatial queries · findspot mapping</div>
+      </div>
+      <div class="phase-badge">GIS ★</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="week">
+        <div class="week-label">Week 17–18</div>
+        <div class="week-content">
+          <div class="week-title">Interactive findspot map</div>
+          <div class="week-desc">This is where your GIS background pays off immediately. Integrate Leaflet.js into your React app to show artefact findspots on an interactive map. Clicking a point opens the artefact detail. No other bootcamp graduate can build this.</div>
+          <div class="tasks">
+            <span class="task geo">Leaflet.js + react-leaflet</span>
+            <span class="task build">Map view with artefact markers</span>
+            <span class="task build">Click-through to artefact detail panel</span>
+            <span class="task geo">Add historical basemap layer (e.g. OS historical tiles)</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 19–20</div>
+        <div class="week-content">
+          <div class="week-title">Spatial queries + site polygons</div>
+          <div class="week-desc">Add PostGIS to your backend (or use SQLite with spatialite) to enable spatial queries — find all artefacts within an excavation zone. Draw site boundary polygons on the map. This is genuine research infrastructure.</div>
+          <div class="tasks">
+            <span class="task geo">PostGIS or SpatiaLite spatial queries</span>
+            <span class="task build">Draw + save site boundary polygons</span>
+            <span class="task build">Filter artefacts by spatial intersection</span>
+            <span class="task dh">Export findspot data as GeoJSON</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="deliverable">
+        <strong>Phase 4 deliverable</strong>
+        An interactive map showing real archaeological finds with spatial filtering. This is the section to highlight most prominently in your portfolio and job applications.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 5 ===================== -->
+  <div class="phase" style="--phase-color: var(--phase5)">
+    <div class="phase-header">
+      <div class="phase-num">5</div>
+      <div class="phase-meta">
+        <div class="phase-tag">Weeks 21–24 · ~40 hrs</div>
+        <div class="phase-title">Polish, documentation + deployment</div>
+        <div class="phase-duration">Docker · Render/Railway · GitHub Pages · write-up</div>
+      </div>
+      <div class="phase-badge">Deploy</div>
+    </div>
+    <div class="phase-body">
+
+      <div class="week">
+        <div class="week-label">Week 21–22</div>
+        <div class="week-content">
+          <div class="week-title">Containerise + deploy</div>
+          <div class="week-desc">Write a Dockerfile for your Flask API and deploy it to Render or Railway (both have free tiers). Deploy the React frontend to GitHub Pages or Netlify. A live URL beats a GitHub link every time in applications.</div>
+          <div class="tasks">
+            <span class="task learn">Docker basics: Dockerfile, docker-compose</span>
+            <span class="task build">Deploy API to Render, frontend to Netlify</span>
+            <span class="task build">Environment variables, production config</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="week">
+        <div class="week-label">Week 23–24</div>
+        <div class="week-content">
+          <div class="week-title">Documentation + portfolio write-up</div>
+          <div class="week-desc">Write a proper README: what the system does, why it matters for archaeology, how to run it, and what you learned. Then write a 500-word case study for your portfolio website framing it as a research software engineering project, not just a coding exercise.</div>
+          <div class="tasks">
+            <span class="task build">Full README with setup guide</span>
+            <span class="task build">API docs (Swagger or simple markdown)</span>
+            <span class="task dh">Portfolio case study: research context + technical choices</span>
+            <span class="task dh">Share on DH Slack communities and LinkedIn</span>
+          </div>
+          <div class="week-hours">~20 hrs</div>
+        </div>
+      </div>
+
+      <div class="deliverable">
+        <strong>Final deliverable</strong>
+        Live deployed system + documented GitHub repo + portfolio case study. Ready to reference in job applications.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== WEEKLY SCHEDULE ===================== -->
+  <div class="schedule-section">
+    <div class="section-title">Typical week structure</div>
+    <div class="weekly-grid">
+
+      <div class="day-card">
+        <div class="day-header">Mon</div>
+        <div class="day-body">
+          <div class="day-item"><span class="dot" style="background:var(--phase1)"></span>
+            <span class="day-time">Evening ~1.5h</span>
+            Review what you built last week. Read docs or watch one bootcamp lesson. No building — just absorbing.
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card">
+        <div class="day-header">Tue</div>
+        <div class="day-body">
+          <div class="day-item"><span class="dot" style="background:var(--phase2)"></span>
+            <span class="day-time">Evening ~1.5h</span>
+            Focused coding session. One specific task from the week's plan — no scope creep.
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card">
+        <div class="day-header">Wed</div>
+        <div class="day-body">
+          <div class="day-item"><span class="dot" style="background:var(--phase3)"></span>
+            <span class="day-time">Evening ~1.5h</span>
+            Continue Tuesday's task or fix what broke. Commit to GitHub even if incomplete.
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card">
+        <div class="day-header">Thu</div>
+        <div class="day-body">
+          <div class="day-item"><span class="dot" style="background:var(--phase4)"></span>
+            <span class="day-time">Evening ~1.5h</span>
+            Research + reading day. DH articles, documentation, look at similar open-source projects.
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card">
+        <div class="day-header">Fri</div>
+        <div class="day-body">
+          <div class="day-item"><span class="dot" style="background:var(--phase5)"></span>
+            <span class="day-time">Evening ~1h</span>
+            Light day. Write a short note (even 3 sentences) on what you learned this week. Update your README.
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card">
+        <div class="day-header">Sat</div>
+        <div class="day-body">
+          <div class="day-item"><span class="dot" style="background:var(--terracotta)"></span>
+            <span class="day-time">~2h block</span>
+            Main build session. Tackle the hardest or most unfamiliar thing on the week's list.
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card">
+        <div class="day-header">Sun</div>
+        <div class="day-body">
+          <div class="day-item"><span class="dot" style="background:var(--green-dig)"></span>
+            <span class="day-time">~1.5h block</span>
+            Polish + document what was built on Saturday. Plan next week's tasks. Rest if needed.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Principles -->
+  <div class="section-title" style="margin-top:2rem">Principles to stick to</div>
+  <div class="principles">
+    <div class="principle">
+      <div class="principle-icon">🗿</div>
+      <div class="principle-title">Real data from day one</div>
+      <div class="principle-text">Use the Portable Antiquities Scheme dataset or another open archaeological CSV. Fake data hides real problems and impresses no one at interview.</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">📌</div>
+      <div class="principle-title">Commit every session</div>
+      <div class="principle-text">Even broken code. A green GitHub contribution graph tells a story about consistency that a polished final repo doesn't.</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">✂️</div>
+      <div class="principle-title">Scope ruthlessly</div>
+      <div class="principle-text">No user auth, no multi-tenancy, no mobile app. One thing done well beats five things half-built. You can always add later.</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">📖</div>
+      <div class="principle-title">Frame it as research</div>
+      <div class="principle-text">In your README and portfolio, explain the research problem first. What does an archaeologist need this for? Hiring panels in DH care about this context deeply.</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">🗺️</div>
+      <div class="principle-title">Lead with the map</div>
+      <div class="principle-text">The GIS integration is your strongest differentiator. Make sure it's the first screenshot in your portfolio, not buried at the end.</div>
+    </div>
+    <div class="principle">
+      <div class="principle-icon">🔄</div>
+      <div class="principle-title">Slip weeks are fine</div>
+      <div class="principle-text">If life interrupts, just pick up where you left off. Don't try to compress skipped weeks. Consistency over speed.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Generated as a personal learning guide · Adjust the pace to your life, not the other way around
+  </div>
+
+</div>
+</body>
+</html>
